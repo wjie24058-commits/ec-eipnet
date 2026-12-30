@@ -1,0 +1,65 @@
+/* Additions used only by the Overview page. */
+.demo-strip {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
+  margin:-6px 0 18px;
+}
+.demo-tile {position:relative;min-width:0}
+.demo-open {display:block;color:var(--ink);text-decoration:none;cursor:zoom-in}
+.demo-open video {
+  display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;
+  background:#101c32;border-radius:3px;pointer-events:none;
+}
+.demo-name {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:.91rem;line-height:1.36;font-weight:600;padding-top:7px;
+}
+.demo-name svg {width:15px;height:15px;color:var(--muted);flex:none}
+.demo-open:hover,.demo-open:hover svg {color:var(--accent)}
+.demo-open:focus-visible,.demo-toggle:focus-visible,.demo-tools button:focus-visible {
+  outline:3px solid #588ebb;outline-offset:3px;
+}
+.demo-toggle,.demo-tools button {
+  appearance:none;display:grid;place-items:center;padding:0;border:0;
+  background:rgba(13,31,53,.88);color:#fff;cursor:pointer;width:30px;height:30px;
+  border-radius:50%;font:inherit;line-height:1
+}
+.demo-toggle {position:absolute;bottom:calc(1.36 * .91rem + 15px);left:8px}
+.demo-toggle svg,.demo-tools svg{width:17px;height:17px}
+.demo-toggle[data-state="pause"] .play-mark,.demo-toggle[data-state="play"] .pause-mark{display:none}
+.demo-toggle[hidden]{display:none}
+.demo-toggle:hover,.demo-tools button:hover{background:var(--accent)}
+@media (hover:hover) and (pointer:fine) {
+  .demo-tile:not(:hover):not(:focus-within) .demo-toggle[data-state="pause"]{opacity:0}
+}
+.overview .demo-strip + p a{font-weight:600}
+.demo-view {
+  margin:auto;padding:0;max-width:96vw;width:min(1152px,94vw,calc((100dvh - 125px) * 16 / 9));
+  max-height:96dvh;border:0;border-radius:6px;background:#fff;color:var(--ink);
+  box-shadow:0 12px 68px #0919304d;
+}
+.demo-view::backdrop{background:rgba(7,18,33,.82)}
+body:has(.demo-view[open]){overflow:hidden}
+.demo-view .demo-tools{display:flex;align-items:center;gap:8px;padding:9px 14px}
+.demo-tools strong{flex:1;min-width:0;line-height:1.2;font-size:1rem}
+.demo-tools small{color:var(--muted);font-size:.83rem;font-variant-numeric:tabular-nums;margin:0 5px}
+.demo-tools button{width:33px;height:33px;flex:none;background:var(--pale);color:var(--ink)}
+.demo-tools button:hover{color:#fff}
+.demo-view video{display:block;width:100%;background:#090f1e;aspect-ratio:16/9}
+.demo-view .demo-description{font-size:.92rem;margin:0;padding:11px 16px;line-height:1.45;color:var(--text)}
+@media(max-width:780px){.demo-strip{gap:12px}.demo-name{font-size:.86rem}}
+@media(max-width:600px){
+  .demo-strip{grid-template-columns:repeat(3,80%);overflow:auto;scroll-snap-type:x mandatory;
+    scrollbar-width:thin;scrollbar-color:#b9cbed transparent;padding:4px 0 9px;margin:-10px 0 12px}
+  .demo-tile{scroll-snap-align:start}
+  .demo-name{font-size:.91rem}
+  .demo-view{width:96vw}
+  .demo-view .demo-tools{padding:8px;gap:5px}
+  .demo-tools strong{font-size:.9rem}
+  .demo-tools small{display:none}
+  .demo-view .demo-description{font-size:.85rem;padding:9px 11px}
+}
+@media(max-height:440px) and (orientation:landscape){
+  .demo-view{width:min(96vw,calc((100dvh - 72px) * 16 / 9))}
+  .demo-description{display:none}
+}
+@media print{.demo-view,.demo-toggle,.demo-name svg{display:none}.demo-strip{break-inside:avoid}}
