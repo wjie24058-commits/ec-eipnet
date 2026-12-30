@@ -50,30 +50,6 @@
   addEventListener('scroll', updatePosition, {passive:true});
   all('details').forEach(el => el.addEventListener('toggle', updatePosition));
 
-  // Lightweight traffic illustration. Suspend it when the hero is out of sight.
-  const lanes = all('.way').map((el, i) => {
-    const path = $('path', el);
-    return {path, distance:path.getTotalLength(), car:$('.car', el), period:i ? 13300 : 11200, offset:i ? .36 : .255};
-  });
-  let anim = 0, elapsed = 0, previous = 0, nearTop = true;
-  function travel(now) {
-    if (previous) elapsed += Math.min(80, now - previous);
-    previous = now;
-    for (const {path, distance, car, period, offset} of lanes) {
-      const d = ((elapsed / period + offset) % 1) * (distance - 1);
-      const pt = path.getPointAtLength(d), ahead = path.getPointAtLength(d + 1);
-      car.style.transform = 'translate(' + pt.x + 'px,' + pt.y + 'px) rotate(' +
-        Math.atan2(ahead.y - pt.y, ahead.x - pt.x) + 'rad)';
-    }
-    anim = requestAnimationFrame(travel);
-  }
-  function animate() {
-    const go = nearTop && !paused && !document.hidden && !viewer.open;
-    if (go && !anim) anim = requestAnimationFrame(travel);
-    if (!go && anim) { cancelAnimationFrame(anim); previous = anim = 0; }
-    $('.hero').classList.toggle('still', !go);
-  }
-
   // Keep media local, silent and paused outside the viewport.
   const media = new Map();
   function register(v, control, name, src) {
@@ -108,17 +84,15 @@
     if (!v.hasAttribute('src') && src) v.src = src;
     if (v.paused) v.play().catch(() => {}); // Some browsers require a tap.
   }
-  function refreshAll() { media.forEach(refresh); animate(); }
+  function refreshAll() { media.forEach(refresh); }
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(entries => {
       for (const entry of entries) {
         const item = media.get(entry.target);
         if (item) { item.visible = entry.isIntersecting; refresh(item); }
-        else { nearTop = entry.isIntersecting; animate(); }
       }
     });
     media.forEach(({v}) => io.observe(v));
-    io.observe($('.hero'));
   } else {
     media.forEach(item => { item.visible = true; });
   }
@@ -193,15 +167,6 @@
     loadAt(replay, r.src, t, () => { item.loading = false; readout(); refresh(item); });
   }
   choices.forEach((btn, i) => { btn.onclick = () => selectResponse(i); });
-  const steps = all('.steps button');
-  steps.forEach((btn,i) => {
-    btn.onclick = () => {
-      steps.forEach((other,j) => pressed(other, i === j));
-      $('.viewbox').dataset.part = btn.dataset.focus;
-      $('.step-copy').textContent = $('small',btn).textContent;
-      updatePosition();
-    };
-  });
 
   // Deep links remain valid when a study is hidden in another tab.
   const tabs = all('.tabs a'), panels = all('.study');
@@ -247,7 +212,6 @@
     };
   });
   arrows(tabs, chooseTab);
-  arrows(steps, i => steps[i].click());
   arrows(choices, i => choices[i].click());
   function route(initial) {
     const i = tabs.findIndex(t => t.hash === location.hash);

@@ -10,8 +10,8 @@
 <meta name="description" content="Passenger-Vehicle Safety Response Mismatch in Highly Automated Driving: Embodied Preference Inference and Response Alignment. Explore how gaze, head pose and seat pressure inform simulated driving responses.">
 <meta property="og:title" content="Passenger-Vehicle Safety Response Mismatch in Highly Automated Driving: Embodied Preference Inference and Response Alignment">
 <meta property="og:image" content="https://wjie24058-commits.github.io/ec-eipnet/framework.png">
-<link rel="stylesheet" href="overview-demos.css?v=3">
-<script defer src="overview-demos.js?v=3"></script>
+<link rel="stylesheet" href="overview-demos.css?v=4">
+<script defer src="overview-demos.js?v=4"></script>
 </head>
 <body id="top">
 <nav aria-label="Project"><div class="navrow">
@@ -22,29 +22,6 @@
 </div><div class="progress" aria-hidden="true"></div></nav>
 <main>
 <header class="hero">
-<div class="roads" aria-hidden="true"><svg class="way west" viewBox="0 0 324 294" aria-hidden="true" focusable="false">
- <defs><path id="west" d="M-28 47H70C193 47 90 235 221 235H344"/></defs>
- <g stroke="currentColor" fill="none">
- <use href="#west" class="lane-edge" stroke-width="62"/>
- <use href="#west" stroke="white" stroke-width="59" opacity=".85"/>
- <use href="#west" stroke-dasharray="5 6" stroke-width="1.4" opacity=".44"/>
- <use href="#west" class="dash" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="34 470"/>
- </g>
- <g class="car"><circle r="21" fill="currentColor" opacity=".09"/><circle r="16" fill="white" stroke="currentColor" stroke-opacity=".48"/>
- <rect x="-10.7" y="-5.4" width="21.4" height="10.8" rx="3.6" stroke="currentColor" stroke-width="1.35" fill="white"/>
- <path d="M-5-4h9l3 1v6L4 4h-9l-2-1v-6Z" fill="currentColor"/><rect x="-4" y="-3.1" width="7" height="6.2" rx="1.5" fill="white"/>
- </g></svg><svg class="way east" viewBox="0 0 324 294" aria-hidden="true" focusable="false">
- <defs><path id="east" d="M-28 51H71C184 51 103 217 229 217H344"/></defs>
- <g stroke="currentColor" fill="none">
- <use href="#east" class="lane-edge" stroke-width="62"/>
- <use href="#east" stroke="white" stroke-width="59" opacity=".85"/>
- <use href="#east" stroke-dasharray="5 6" stroke-width="1.4" opacity=".44"/>
- <use href="#east" class="dash" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="34 470"/>
- </g>
- <g class="car"><circle r="21" fill="currentColor" opacity=".09"/><circle r="16" fill="white" stroke="currentColor" stroke-opacity=".48"/>
- <rect x="-10.7" y="-5.4" width="21.4" height="10.8" rx="3.6" stroke="currentColor" stroke-width="1.35" fill="white"/>
- <path d="M-5-4h9l3 1v6L4 4h-9l-2-1v-6Z" fill="currentColor"/><rect x="-4" y="-3.1" width="7" height="6.2" rx="1.5" fill="white"/>
- </g></svg></div>
 <div class="intro">
 <div class="wordmark">EC-EIPNet</div>
 <h1><span>Passenger-Vehicle Safety Response Mismatch in Highly Automated Driving:</span> <span>Embodied Preference Inference and Response Alignment</span></h1>
@@ -69,19 +46,9 @@
 </section>
 <section class="chapter wrap" id="method">
 <div class="section-title"><span>Method</span><h2>What if the passenger would respond differently?</h2></div>
-<p class="lead">Two people approaching the same obstacle may prefer different responses. One might slow down, while the other would move over. EC-EIPNet uses cues from inside the cabin to estimate which response a passenger prefers. The planner then ranks the options that pass its safety checks.</p>
-<div class="diagram">
-<div class="steps" role="group" aria-label="Explore the framework">
-<button type="button" aria-pressed="true" data-focus="0"><span>01</span><b>Passenger signals</b><small>Gaze, head pose and seat pressure complement the vehicle state and surrounding traffic.</small></button>
-<button type="button" aria-pressed="false" data-focus="1"><span>02</span><b>Preference inference</b><small>EC-EIPNet estimates a probability for each of five responses using signals available before the decision.</small></button>
-<button type="button" aria-pressed="false" data-focus="2"><span>03</span><b>Response alignment</b><small>The planner checks which paths are feasible. Passenger cues can change how the remaining paths rank.</small></button>
-</div>
-<p class="step-copy" aria-live="polite">Gaze, head pose and seat pressure complement the vehicle state and surrounding traffic.</p>
 <a class="framework" href="framework.png" aria-label="Open the full EC-EIPNet framework" aria-haspopup="dialog">
-<span class="viewbox" data-part="0"><img loading="lazy" src="framework.png" width="1842" height="948" alt="Passenger signals, preference inference and three stages of evaluation"></span>
-<span class="fig-open"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>Full framework</span></a>
-</div>
-<p class="method-ref"><a href="evidence.html#directions-and-timing">Signal definitions <svg class="ico i-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="reproduction.html#research-source-map">Model implementation <svg class="ico i-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></p>
+<img loading="lazy" src="framework.png" width="1842" height="948" alt="EC-EIPNet framework showing multimodal passenger signals, preference inference, and offline, CARLA and human-in-the-loop evaluation.">
+<span class="fig-open"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>Enlarge figure</span></a>
 </section>
 <section id="experiments" class="chapter wrap">
 <div class="section-title"><span>Experiments</span><h2>Three stages of evaluation</h2></div>
