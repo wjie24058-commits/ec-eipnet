@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file:; form-action 'none'; base-uri 'none'">
+<title>Paper results · Research guide</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body id="top" class="guide paper">
+<nav><div class="rail"><a class="brand" href="index.html">EC-EIPNet</a>
+<div class="menu"><a href="index.html">Overview</a><a href="evidence.html" aria-current="page">Paper results</a><a href="carla.html">CARLA</a><a href="sensors.html">Sensors</a><a href="reproduction.html">Reproduction</a><a href="verification.html">Checks</a><a href="source.html">Source</a></div><a class="tag" href="https://github.com/wjie24058-commits/ec-eipnet" aria-label="Open the GitHub repository">GITHUB ↗</a></div></nav>
+<main><h1 id="paper-results">Paper results</h1><div class="jump toc"><a href="#offline-inference">Offline inference</a><a href="#carla-evaluation">CARLA evaluation</a><a href="#human-in-the-loop-evaluation">Human-in-the-loop evaluation</a><a href="#directions-and-timing">Directions and timing</a></div>
+<p>These tables and figures come directly from the manuscript. Each item retains its original numbering, axes, labels and values. Select an image to open it at full size.</p>
+<h2 id="offline-inference">Offline inference</h2>
+<h3 class="paper-heading" id="table-3"><span>Table 3</span> Safety preference inference performance <small>p. 14</small></h3>
+<figure><a href="table-03.png" title="Open full size"><img loading="lazy" alt="Table 3. Model inputs, distributional metrics, macro-F1 and accuracy at three lead times" src="table-03.png"></a></figure>
+<p>The rows use different target versions and evaluation subsets. In particular, the two EC-EIPNet rows use different sets of anchors. Their accuracy difference cannot isolate the contribution of passenger signals.</p>
+<h3 class="paper-heading" id="figure-5"><span>Figure 5</span> Risk and timing <small>p. 13</small></h3>
+<figure><a href="fig-05.png" title="Open full size"><img loading="lazy" alt="Figure 5. Response composition across risk deciles, accuracy by lead time and sensitivity to observation history" src="fig-05.png"></a></figure>
+<p>The panels distinguish the time from the last observation to the decision anchor from the length of the history available to the model.</p>
+<h3 class="paper-heading" id="figure-6"><span>Figure 6</span> Contribution of embodied signals <small>p. 14</small></h3>
+<figure class="compact"><a href="fig-06.png" title="Open full size"><img loading="lazy" alt="Figure 6. Jensen–Shannon divergence under E and E plus H and the corresponding changes for each architecture" src="fig-06.png"></a></figure>
+<p>The blue curves compare prediction error with environment inputs alone and with cabin signals. The right axis shows the change in divergence.</p>
+<h3 class="paper-heading" id="figure-7"><span>Figure 7</span> Behavioral consistency <small>p. 15</small></h3>
+<figure><a href="fig-07.png" title="Open full size"><img loading="lazy" alt="Figure 7. Recorded paths grouped by inferred response and two-second endpoint distributions" src="fig-07.png"></a></figure>
+<p>The top row shows recorded motion grouped by the inferred response. The bottom row compares endpoint distributions grouped by behavioral target and model prediction.</p>
+<h3 class="paper-heading" id="figure-8"><span>Figure 8</span> Preference inference over time <small>p. 16</small></h3>
+<figure class="compact"><a href="fig-08.png" title="Open full size"><img loading="lazy" alt="Figure 8. Response probabilities, inference reliability, environmental risk and pressure features surrounding the decision anchor" src="fig-08.png"></a></figure>
+<p>The vertical marker locates the decision anchor. The later samples show how the scene unfolded.</p>
+<h2 id="carla-evaluation">CARLA evaluation</h2>
+<h3 class="paper-heading" id="table-2"><span>Table 2</span> Simulation design <small>p. 12</small></h3>
+<figure><a href="table-02.png" title="Open full size"><img loading="lazy" alt="Table 2. Scenario sets, policies, runs and evaluation objectives for each CARLA experiment" src="table-02.png"></a></figure>
+<p>The table distinguishes replay at fixed driving states from closed-loop runs. The replay holds traffic context and feasible responses fixed.</p>
+<h3 class="paper-heading" id="figure-9"><span>Figure 9</span> Decision sensitivity <small>p. 16</small></h3>
+<figure><a href="fig-09.png" title="Open full size"><img loading="lazy" alt="Figure 9. Paired margins with and without passenger information, including an enlarged view of close decisions" src="fig-09.png"></a></figure>
+<p>A negative signed margin means that the preferred response changed when the planner included embodied signals. The right panel enlarges decisions near the boundary.</p>
+<h3 class="paper-heading" id="figure-10"><span>Figure 10</span> Five response contexts <small>p. 17</small></h3>
+<figure><a href="fig-10.png" title="Open full size"><img loading="lazy" alt="Figure 10. CARLA contexts for keeping course, decelerating, creating margin and avoiding to either side" src="fig-10.png"></a></figure>
+<p>The insets illustrate the response available in each traffic situation.</p>
+<h3 class="paper-heading" id="figure-11"><span>Figure 11</span> Paired vehicle responses <small>p. 18</small></h3>
+<figure><a href="fig-11.png" title="Open full size"><img loading="lazy" alt="Figure 11. Following a lead vehicle on a bend, with speed, selected response, distance between ego positions and control differences" src="fig-11.png"></a></figure>
+<p>The separation trace measures the distance between the two simulated ego positions at each time. The later vertical marker indicates when C2 returned to environment-only inference.</p>
+<h3 class="paper-heading" id="figure-12"><span>Figure 12</span> Safety screening and runtime <small>p. 18</small></h3>
+<figure><a href="fig-12.png" title="Open full size"><img loading="lazy" alt="Figure 12. Retained and replaced choices, empty feasible sets, command latency and decision intervals" src="fig-12.png"></a></figure>
+<p>The left panel separates retained choices, replacements and cases with no admissible trajectory. The right panel compares command acknowledgements and full decision intervals with the time budget.</p>
+<h2 id="human-in-the-loop-evaluation">Human-in-the-loop evaluation</h2>
+<h3 class="paper-heading" id="figure-13"><span>Figure 13</span> Passenger responses and ratings <small>p. 19</small></h3>
+<figure><a href="fig-13.png" title="Open full size"><img loading="lazy" alt="Figure 13. Changes in pressure spread, seat-pressure distributions, subjective ratings and preference agreement under two control conditions" src="fig-13.png"></a></figure>
+<p>Condition A records the passenger signals while the environment policy controls the vehicle. Condition B lets passenger signals influence feasible choices. The figure separates subjective ratings from agreement in the whole trial and the high-risk window.</p>
+<h2 id="directions-and-timing">Directions and timing</h2>
+<p><strong>E</strong> is the vehicle and traffic context. <strong>H</strong> combines eye measurements, head pose and seat pressure. The response codes are <strong>K</strong> for keeping course, <strong>D</strong> for decelerating, <strong>M</strong> for creating margin, <strong>L</strong> for avoiding left and <strong>R</strong> for avoiding right. Figure 7 uses a left-positive lateral coordinate. The CARLA keyboard uses A for left and D for right.</p>
+<p>Lead time is the gap between the end of the input and the decision anchor. History length is the duration of the input itself. A trajectory shown after the anchor describes observed behavior. See the <a href="reproduction.html#research-source-map">implementation guide</a> for the corresponding sources.</p></main>
+<footer><a href="#top">Back to top ↑</a><span>EC-EIPNet &nbsp; / &nbsp; Research guide</span><a href="source.html#docs/evidence.md">Markdown source</a></footer>
+</body></html>

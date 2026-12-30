@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file:; form-action 'none'; base-uri 'none'">
+<title>Physiology and local input · Research guide</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body id="top" class="guide">
+<nav><div class="rail"><a class="brand" href="index.html">EC-EIPNet</a>
+<div class="menu"><a href="index.html">Overview</a><a href="evidence.html">Paper results</a><a href="carla.html">CARLA</a><a href="sensors.html" aria-current="page">Sensors</a><a href="reproduction.html">Reproduction</a><a href="verification.html">Checks</a><a href="source.html">Source</a></div><a class="tag" href="https://github.com/wjie24058-commits/ec-eipnet" aria-label="Open the GitHub repository">GITHUB ↗</a></div></nav>
+<main><h1 id="physiology-and-local-input">Physiology and local input</h1><div class="jump toc"><a href="#test-the-interface-without-devices">Test the interface without devices</a><a href="#packet-contract">Packet contract</a><a href="#direct-pressure-reader">Direct pressure reader</a><a href="#original-study-interfaces">Original study interfaces</a></div>
+<h2 id="test-the-interface-without-devices">Test the interface without devices</h2>
+<p>Start the empty Town04 server. Run the receiver in one terminal and a procedural sender in another.</p>
+<pre><code class="language-sh">python -m demo --sensor-port 48900
+python -m demo.adapter --simulate --port 48900
+</code></pre>
+<p>The sensor port replaces WASD, Shift and mouse as the preference source. Space, Tab and Esc remain available. The sender generates an oscillating lateral displacement and a pressure map. Stop it with Ctrl+C. Once the newest valid packet exceeds 150 ms, the receiver clears the lean and falls back to environment ranking. It never reuses a missing gaze estimate as a live sample.</p>
+<h2 id="packet-contract">Packet contract</h2>
+<p>The <a href="source.html#demo/adapter.py">publisher</a> and <a href="source.html#demo/signals.py">receiver</a> exchange UTF-8 JSON datagrams on IPv4 loopback. This interface is for a trusted, single-user machine. It has no authentication. Do not expose it on an external interface.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Units and format</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>v</code>, <code>seq</code></td>
+<td>Schema version 1 and a strictly increasing integer</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td>Source capture time as Unix seconds on the same machine, bounded by the 150 ms freshness check</td>
+</tr>
+<tr>
+<td><code>lean</code></td>
+<td>Two normalized values in [−1, 1]. Positive means right and forward</td>
+</tr>
+<tr>
+<td><code>pressure</code></td>
+<td>64 nonnegative values in row-major order. The first row is the seat front. A positive sum is required</td>
+</tr>
+<tr>
+<td><code>gaze</code></td>
+<td>Normalized horizontal and vertical position on the road image, positive right and up, or null</td>
+</tr>
+<tr>
+<td><code>body</code></td>
+<td>Optional 91 calibrated floats, in the last 91 positions of the <a href="source.html#research/channels.json">channel registry</a>. A missing block disables the learned multimodal head for the packet</td>
+</tr>
+</tbody>
+</table></div>
+<p>A custom sender can call <code>demo.adapter.packet(sequence, lean, pressure, gaze, body, stamp)</code>. The head fields are in the full block, between the eye and pressure channels. They are not inferred from the mouse in sensor mode. Calibrate the device coordinate system, units and timing before supplying the full block. Missing calibrated inputs should be omitted. A partial packet can still drive the local lean policy while the worker uses its environmental scores.</p>
+<h2 id="direct-pressure-reader">Direct pressure reader</h2>
+<p>The Windows Mat1259 reader requires exclusive access to its USB serial port. The port below is an example. Select the actual device. Keep the simulator in environment-only mode with Tab during setup.</p>
+<pre><code class="language-powershell">python -m demo.adapter --mat COM5 --orientation 0 --scale 3 3 --port 48900
+</code></pre>
+<p>Sit upright for 40 valid samples. The sender computes a median center, pools each 4 × 4 region of the 32 × 32 matrix, and reports displacement relative to the calibrated center. <code>--scale</code> is the excursion per axis, measured in seat cells. Orientation codes 0–3 apply successive 90-degree counterclockwise rotations. Codes 4–7 mirror horizontally before rotation. Check left, right and return to center before enabling control. In this adapter, leaning forward requests margin and leaning backward requests slowing. Direct keyboard mode uses Shift for margin.</p>
+<p>If a compatible calibrated Windows gaze publisher is already running, add <code>--road-rect LEFT TOP WIDTH HEIGHT</code> in physical desktop pixels. This displays valid gaze on the road and rejects blinks and points outside the viewport. The direct bridge does not derive all 91 study features from a seat plus a screen point. Use the full acquisition pipeline for that purpose.</p>
+<h2 id="original-study-interfaces">Original study interfaces</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pressure packets and device shutdown</td>
+<td><a href="source.html#research/expansion/seat_reader/mat1259.py">Mat1259</a></td>
+</tr>
+<tr>
+<td>Optical capture and head tracking</td>
+<td><a href="source.html#research/gaze_lab/sensor.py">Sensor</a>, <a href="source.html#research/gaze_lab/tracking.py">tracking</a>, <a href="source.html#research/gaze_lab/bridge.py">local shared memory</a></td>
+</tr>
+<tr>
+<td>Personal and pose-dependent mapping</td>
+<td><a href="source.html#research/gaze_lab/calibration.py">Calibration</a>, <a href="source.html#research/gaze_lab/pose_v3/mapping_v3.py">per-pose mapping</a></td>
+</tr>
+<tr>
+<td>Alignment, quality and missing data</td>
+<td><a href="source.html#research/expansion/intent_cockpit/live_inputs.py">Live signals</a>, <a href="source.html#research/expansion/intent_cockpit/validation_gaze/eye_pipeline.py">gaze processing</a>, <a href="source.html#research/expansion/intent_cockpit/validation_gaze/response_quality.py">quality</a></td>
+</tr>
+<tr>
+<td>Active versus observer assignment</td>
+<td><a href="source.html#research/expansion/intent_cockpit/validation_gaze/study_engine.py">Study controller</a>, <a href="source.html#research/expansion/intent_cockpit/validation_gaze/reaction.py">reaction and isolation</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The original acquisition modules require the compatible camera SDK, local model files, the lab calibration application and authorized signal references. They are source interfaces for integration. Camera weights, trained calibrations, participant identifiers and the original operator desktop are excluded. The standalone adapter does not open a device automatically. No real-device calibration or new passenger experiment was performed when assembling this snapshot.</p>
+<p>Store acquired data outside this repository. Capture only consented channels, keep clinical or participant identifiers separate, and inspect recordings before any sharing.</p></main>
+<footer><a href="#top">Back to top ↑</a><span>EC-EIPNet &nbsp; / &nbsp; Research guide</span><a href="source.html#docs/sensors.md">Markdown source</a></footer>
+</body></html>

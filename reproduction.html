@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file:; form-action 'none'; base-uri 'none'">
+<title>Reproduction guide · Research guide</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body id="top" class="guide">
+<nav><div class="rail"><a class="brand" href="index.html">EC-EIPNet</a>
+<div class="menu"><a href="index.html">Overview</a><a href="evidence.html">Paper results</a><a href="carla.html">CARLA</a><a href="sensors.html">Sensors</a><a href="reproduction.html" aria-current="page">Reproduction</a><a href="verification.html">Checks</a><a href="source.html">Source</a></div><a class="tag" href="https://github.com/wjie24058-commits/ec-eipnet" aria-label="Open the GitHub repository">GITHUB ↗</a></div></nav>
+<main><h1 id="reproduction-guide">Reproduction guide</h1><div class="jump toc"><a href="#what-runs-without-private-data">What runs without private data</a><a href="#author-side-verification">Author-side verification</a><a href="#research-source-map">Research source map</a><a href="#training-from-authorized-study-inputs">Training from authorized study inputs</a><a href="#distribution">Distribution</a></div>
+<h2 id="what-runs-without-private-data">What runs without private data</h2>
+<p>For the model examples use a Python 3.11 environment with NumPy and PyTorch. The simulator uses the separate client environment described in <a href="carla.html">CARLA setup</a>. The smallest integrity check has no third-party dependencies.</p>
+<pre><code class="language-sh">python -B scripts/check_release.py
+python -B examples/demo.py
+python -B examples/forward.py
+python -B -m unittest discover -s examples -v
+python -B -m unittest discover -s tests -v
+python -B scripts/train.py plan
+</code></pre>
+<p>For an existing aligned NPZ use <code>python scripts/score.py local/scores.npz</code>. Required keys are <code>target</code> and <code>prob</code>, two floating-point arrays of shape N × 5, same rows in K/D/M/L/R order. Both arrays must sum to one per row. The caller owns anchor and subject alignment. The script returns eight metrics with accuracy as a fraction.</p>
+<p><a href="source.html#scripts/plot_trace.py">Plot a temporal example</a> with <code>python scripts/plot_trace.py local/trace.csv work/trace.pdf</code>. The input must contain a single sequence with strictly increasing <code>seconds</code> relative to anchor zero and columns <code>valid,K,D,M,L,R,confidence,risk,seat_x,seat_y</code>. Validity is 0 or 1. The script computes normalized entropy and leaves invalid predictions blank. Preserve the run identifier, model and coordinate convention with each privately generated figure.</p>
+<h2 id="author-side-verification">Author-side verification</h2>
+<p>Use an authorized read-only archive and a separate, fresh output directory. The scripts stop on missing hashes, invalid joins or incompatible counts. The distribution contains no participant records, test targets or per-anchor probability vectors. Do not reconstruct missing values from printed percentages.</p>
+<pre><code class="language-powershell">python -B scripts/verify_offline.py &quot;$env:EIP_ARCHIVE&quot; --out work/offline-audit
+python -B scripts/replay_v5.py &quot;$env:EIP_ARCHIVE&quot;
+python -B scripts/verify_online.py &quot;$env:EIP_ARCHIVE&quot; --out work/online-audit
+</code></pre>
+<ul>
+<li><a href="source.html#scripts/verify_offline.py">Offline checks</a> read <code>expansion/horizons/extension/results/predictions</code>, <code>expansion/temporal_v5/results</code>, <code>expansion/four_tables/corrections.npz</code>, held-out risk and <code>output/pdf/EC_EIPNet_offline/source_data</code>. This last directory contains the private provenance table, training cutoffs and plotting inputs. The checks align anchors and subject order, recompute Table 3, form participant intervals and recompute endpoint overlap from recorded futures.</li>
+<li><a href="source.html#scripts/replay_v5.py">Full replay</a> imports this snapshot's strict inference code and verifies the original private bundle in place. It requires the V5 model, bank, frame cache, scene boundaries and saved predictions. The default run covers every eligible anchor. <code>--limit 32</code> is an optional installation check only.</li>
+<li><a href="source.html#scripts/verify_online.py">Closed-loop and human checks</a> read split counts, archived native and replay tables, MPC decision and motion logs, camera metadata and the final participant analysis. The English alternative location for the human data is <code>human/analysis/data</code> with <code>ratings.csv</code>, <code>outcomes.csv</code> and <code>seat_trial_pairs.csv</code> in a sibling analysis folder. Full audit commands target the archived layout. The software uses local aggregate reference files for integrity checks. Store any new audit outputs outside the project.</li>
+</ul>
+<h2 id="research-source-map">Research source map</h2>
+<p>Original study paths within <a href="source.html#research">research</a> preserve relative imports. Run individual research scripts in their own working directories. Most have implicit dependencies on the outputs of earlier stages and some scripts execute on import. Use a fresh research working copy for training. The verification commands above avoid writing into the archive.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Relevant files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source checks, frame alignment and rebuilding</td>
+<td><a href="source.html#research/audit/source_paths.py">Source roots</a>, <a href="source.html#research/audit/arrival_audit.py">causal builder</a>, <a href="source.html#research/preparation/build_frames.py">frame assembly</a>, <a href="source.html#research/preparation/repair_body_measurements.py">sensor correction</a></td>
+</tr>
+<tr>
+<td>Supervision and confidence</td>
+<td><a href="source.html#research/preparation/legacy/scripts/stage1b/02_generate_templates.py">Template generation</a>, <a href="source.html#research/preparation/legacy/scripts/stage1b/03_compute_distances.py">distances</a>, <a href="source.html#research/preparation/legacy/scripts/stage1b/04_build_soft_labels.py">soft labels</a>, <a href="source.html#research/preparation/legacy/scripts/stage1b/05_compute_confidence.py">original confidence</a>, <a href="source.html#research/expansion/degree/target.py">degree correction</a></td>
+</tr>
+<tr>
+<td>Original architecture and loss</td>
+<td><a href="source.html#research/preparation/causal_v2/src/stage1d/models.py">Full models</a>, <a href="source.html#research/preparation/causal_v2/src/stage1d/losses.py">objectives</a>, <a href="source.html#research/preparation/causal_v2/src/stage1d/trainer.py">trainer</a></td>
+</tr>
+<tr>
+<td>Baselines and adapted inputs</td>
+<td><a href="source.html#research/expansion/horizons/baseline.py">Neural baselines</a>, <a href="source.html#research/expansion/horizons/trees.py">trees and priors</a>, <a href="source.html#research/expansion/horizons/calibrate.py">calibration</a>, <a href="source.html#research/expansion/horizons/correction.py">shared correction</a></td>
+</tr>
+<tr>
+<td>V5</td>
+<td><a href="source.html#research/expansion/temporal_v5/net.py">Temporal network</a>, <a href="source.html#research/expansion/temporal_v5/make_inputs.py">features</a>, <a href="source.html#research/expansion/temporal_v5/reference.py">retrieval</a>, <a href="source.html#research/expansion/temporal_v5/learn.py">training</a>, <a href="source.html#research/expansion/temporal_v5/oof.py">out-of-fold estimation</a>, <a href="source.html#research/expansion/temporal_v5/residual.py">residuals</a>, <a href="source.html#research/expansion/temporal_v5/choose.py">selection</a>, <a href="source.html#research/expansion/temporal_v5/bundle.py">export</a></td>
+</tr>
+<tr>
+<td>Spatial consistency</td>
+<td><a href="source.html#research/output/pdf/AAP_spatial_revision/source/align.py">Alignment</a>, <a href="source.html#research/output/pdf/AAP_spatial_revision/source/analyse.py">analysis</a>, <a href="source.html#research/output/pdf/AAP_spatial_revision/source/spatial_vector.py">vector plot</a></td>
+</tr>
+<tr>
+<td>Archived operational and fixed-state series</td>
+<td><a href="source.html#research/expansion/online_v5/native_driver.py">Native driver</a>, <a href="source.html#research/expansion/online_v5/replay_v5.py">replay</a>, <a href="source.html#research/expansion/online_v5/fixed_state.py">fixed-state evaluation</a>, <a href="source.html#research/simulator/src/native_trial_corrected.py">native trial</a></td>
+</tr>
+<tr>
+<td>MPC refit and online inference</td>
+<td><a href="source.html#research/expansion/mpc_study/train_v5.py">Cross-map refit</a>, <a href="source.html#research/expansion/mpc_study/stream.py">stream</a>, <a href="source.html#research/expansion/mpc_study/mpc.py">controller</a>, <a href="source.html#research/expansion/mpc_study/driver.py">driver</a>, <a href="source.html#research/expansion/mpc_study/measure.py">measurement</a></td>
+</tr>
+<tr>
+<td>Figures 9–12</td>
+<td><a href="source.html#research/expansion/mpc_study/selected_three_aap/prepare.py">Run checks</a>, <a href="source.html#research/expansion/mpc_study/selected_three_aap/draw.py">plots</a>, <a href="source.html#research/expansion/mpc_study/fig09_responses/panels.py">context panels</a></td>
+</tr>
+<tr>
+<td>Study design and Figure 13</td>
+<td><a href="source.html#research/expansion/intent_cockpit/validation_gaze/protocol.py">Session design</a>, <a href="source.html#research/expansion/intent_cockpit/validation_40/windows40.py">episode windows</a>, <a href="source.html#research/human/extract.py">trial extraction</a>, <a href="source.html#research/human/analysis/pairs.py">window matching</a>, <a href="source.html#research/human/analysis/stats14.py">exact tests</a>, <a href="source.html#research/human/analysis/figure/draw_figure.py">human figure</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="training-from-authorized-study-inputs">Training from authorized study inputs</h2>
+<p>Use Python 3.11, the author's compatible numerical environment and <a href="source.html#requirements-research.txt">research requirements</a>. Some baseline training scripts assume a CUDA build. The nominal versions reflect the trained environment. Match the CUDA runtime to the host. The original inference server and the simulator client may use different Python versions.</p>
+<ol>
+<li>Resolve the original archive with <code>CHI_ARCHIVE</code> and the two source directories with <code>EIP_RAW</code> separated by the operating system's path separator. Set <code>CHI_PREP_VERSION=causal_v2</code>. These are local private data mounts. The upstream source archive provides the release manifests and study configuration. The <a href="source.html#research/preparation/legacy/scripts/stage1b">legacy label scripts</a> preserve the original algorithm. They do not by themselves substitute for the private source release.</li>
+<li>Build or mount <code>research/preparation/causal_v2/target_manifest.parquet</code>, <code>frame_hashes.csv</code>, the actual referenced frame tables and <code>research/audit/labels</code>. Confirm the archived participant split and scene hashes before training. The <a href="source.html#research/channels.json">registry</a> has 45 E, 9 G, 6 P and 76 S columns. Observations are chronological by participant and scene.</li>
+<li>Run <code>python scripts/train.py plan</code> to inspect the exact sequence. The commands below <strong>train and write files</strong>. Use only a separate working copy with the required private mounts. Each stage checks prerequisites and stops at an existing protected output.</li>
+</ol>
+<pre><code class="language-sh">python scripts/train.py windows --execute
+python scripts/train.py baselines --execute
+python scripts/train.py targets --execute
+python scripts/train.py v5 --execute
+python scripts/train.py cross-map --execute
+</code></pre>
+<ol start="4">
+<li>The baseline sequence keeps the recorded pilot and three training seeds, all eligible histories, native input arms and additional modality controls. The traffic baselines are task adaptations. They are not implementations of the original authors' entire training systems. The degree correction and training-only motion augmentation run separately. Historical weights and data-dependent calibration are excluded.</li>
+<li>The V5 evaluation requires the frozen matched indices at <code>research/expansion/adapt/results/paired.npz</code> (key <code>matched</code>). These indices are used in reporting. The original <a href="source.html#research/expansion/adapt/match4.py">matching code</a> uses a prior environment prediction and cross-person position, speed, risk and distribution calipers. Use the original definition for historical verification. Do not silently replace a missing matched group with all observations.</li>
+<li>Selection freezes validation readouts and a file manifest before assessment. A successful strict export creates an executable <code>standalone</code> directory containing private assets. <a href="source.html#research/expansion/temporal_v5/test_bundle.py">Bundle test</a> rebuilds windows at each lead, checks the environmental arm after masking body channels and exports numeric replay results. The MPC refit masks global coordinates in every split and shifts seeds. It must be treated as a separate training run.</li>
+</ol>
+<p>Training outputs, private records, bank files and archived runtime locks are distinct. A fresh training run produces new hashes, hardware timing and potentially different predictions. The checks on the original archives are intentionally strict. The legacy Windows operator UI, raw footage, project-specific launch shortcuts and paper layout tools are outside this distribution. Reuse the original private lab UI and external assets for a signature-matched protocol rerun. Use the English simulator clients for a new demonstration.</p>
+<h2 id="distribution">Distribution</h2>
+<p>The <a href="evidence.html">paper results</a> page uses direct renderings of Tables 2–3 and Figures 5–13 from the manuscript. The source PDF remains private. Interface clips on the overview page illustrate operation and are separate from the results.</p>
+<p>The <a href="source.html#docs/sources.csv">source map</a> lists original source hashes, including sources whose paths, imports or messages were localized. <code>MANIFEST.json</code> identifies the separately packaged bytes. The public-facing inventory removes recorded body clips, scene-to-participant mappings and file identifiers. Its integrity value covers the sanitized catalog. Original replay and batch locks require the matching private inventory and environment. Do not bypass these checks.</p>
+<p>The <a href="source.html#scripts/make_loops.py">loop exporter</a> accepts the local English dashboard renders <code>offline-02.mp4</code>, <code>mpc-02.mp4</code> and <code>live-01.mp4</code>. It uses PyAV and Pillow. No recording is required to view the bundled GIFs. Playback includes selected holds and cuts, so use archived simulation timestamps for measurements.</p>
+<p>Use <code>python scripts/render_site.py</code> with Python-Markdown installed to rebuild the local HTML guide from the Markdown files. PyAV is only required when exporting new loops. A new build changes the file hashes in the original snapshot.</p>
+<p>Keep participant recordings, local paths, trained weights and session logs out of shared copies. Check the permissions for simulator assets and third-party components before redistribution. Use a clean snapshot for verification.</p></main>
+<footer><a href="#top">Back to top ↑</a><span>EC-EIPNet &nbsp; / &nbsp; Research guide</span><a href="source.html#docs/reproduction.md">Markdown source</a></footer>
+</body></html>

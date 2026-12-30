@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file:; form-action 'none'; base-uri 'none'">
+<title>Running the CARLA clients · Research guide</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body id="top" class="guide">
+<nav><div class="rail"><a class="brand" href="index.html">EC-EIPNet</a>
+<div class="menu"><a href="index.html">Overview</a><a href="evidence.html">Paper results</a><a href="carla.html" aria-current="page">CARLA</a><a href="sensors.html">Sensors</a><a href="reproduction.html">Reproduction</a><a href="verification.html">Checks</a><a href="source.html">Source</a></div><a class="tag" href="https://github.com/wjie24058-commits/ec-eipnet" aria-label="Open the GitHub repository">GITHUB ↗</a></div></nav>
+<main><h1 id="running-the-carla-clients">Running the CARLA clients</h1><div class="jump toc"><a href="#install">Install</a><a href="#keyboard-client">Keyboard client</a><a href="#native-scenariorunner">Native ScenarioRunner</a><a href="#troubleshooting">Troubleshooting</a></div>
+<p>Use a local, dedicated simulator. These clients have two different jobs.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Server</th>
+<th>Planner and tracker</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python -m demo</code></td>
+<td>You start an empty Town04 server</td>
+<td>Simplified lane and clearance checks with the study bicycle MPC</td>
+<td>Keyboard by default</td>
+</tr>
+<tr>
+<td><code>python -m demo.scenario</code></td>
+<td>Launches its own source-built UE server</td>
+<td>Native scenario manager with the original interactive trajectory guards and smooth controller</td>
+<td>Keyboard by default</td>
+</tr>
+<tr>
+<td><a href="source.html#research/expansion/mpc_study/driver.py">Research MPC driver</a></td>
+<td>Locked research server</td>
+<td>Fixed study controller with cross-map refit and replay inputs</td>
+<td>Requires private records</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use the first route for interactive deployment. The second route reproduces the native scenario context. The measured results come from archived research runs.</p>
+<h2 id="install">Install</h2>
+<p>The tested client was Windows, Python 3.8.10, CARLA 0.9.15, pygame 2.6.1 and NumPy 1.24.4. Use the same release of the server and Python client. The development build reported <code>0.9.15-dirty</code> at both ends. Run from the repository root.</p>
+<pre><code class="language-powershell">py -3.8 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip install carla==0.9.15
+python -c &quot;import carla, pygame, numpy&quot;
+</code></pre>
+<p>If your CARLA distribution already contains a compatible client wheel, install that local wheel instead of downloading another client. Reuse an existing client environment when possible. The trained model uses a separate interpreter.</p>
+<h2 id="keyboard-client">Keyboard client</h2>
+<p>Start a dedicated instance with the packaged server executable. Adjust the path to your installation.</p>
+<pre><code class="language-powershell">&amp; 'D:\CARLA_0.9.15\CarlaUE4.exe' /Game/Carla/Maps/Town04 -RenderOffScreen -nosound -carla-rpc-port=2000
+</code></pre>
+<p>In another terminal, use the client interpreter from the repository root.</p>
+<pre><code class="language-powershell">python -m demo --port 2000 --smoke
+python -m demo --port 2000
+</code></pre>
+<p>The smoke run requests actual RGB frames and applies scripted inputs for 170 control ticks. It stops automatically. The interactive command opens a 1,280 × 642 window. On Windows, <a href="source.html#run_keyboard.cmd">run_keyboard.cmd</a> starts this same client. It uses the active Python interpreter or the executable specified in <code>EIP_CARLA_PYTHON</code>. Keep the server running between these commands.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W</td>
+<td>Lean forward to reinforce keeping course</td>
+</tr>
+<tr>
+<td>S</td>
+<td>Lean back to request deceleration</td>
+</tr>
+<tr>
+<td>Shift</td>
+<td>Request additional margin</td>
+</tr>
+<tr>
+<td>A / D</td>
+<td>Lean left / right. Hold for at least four 10 Hz decisions and release between requests</td>
+</tr>
+<tr>
+<td>Mouse over the road</td>
+<td>Move the gaze marker independently of the pressure and head proxy</td>
+</tr>
+<tr>
+<td>Tab</td>
+<td>Toggle passenger input and environment-only ranking</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>Brake while held</td>
+</tr>
+<tr>
+<td>Esc or close window</td>
+<td>Stop the client and release its actors</td>
+</tr>
+</tbody>
+</table></div>
+<p>The gaze marker alone cannot authorize a lane change. A lateral request must be sustained, and the adjacent route must pass screening. A selected lane change continues through its tracking phase. Switching modes affects new requests. Use Space to brake. Loss of keyboard focus also requests braking. In default proxy mode the gaze marker is illustrative. Its numeric eye channels become model inputs with the optional private bundle.</p>
+<p>The public client prefers a long road with two adjacent lanes. Use <code>--spawn N</code> for a particular map spawn index. It comes to a stop at junctions, short routes and close obstacles. The controller assumes an empty test map. It has no route navigation or general traffic-rule guarantee. A timestep is 50 ms in simulation, with one decision every two steps. Actual wall time varies. The client rejects a shared synchronous session or an occupied map and restores the prior settings on normal exit.</p>
+<h3 id="optional-v5-inference">Optional V5 inference</h3>
+<p>The standalone demo supports a <strong>trusted local cross-map refit</strong> with its original, intact manifest, weights, retrieval bank and readout. The supplied source tree alone is insufficient. The worker verifies the bundle and uses a 20-frame history. The first 19 frames are warm-up. The cross-map refit masks world X and Y. Keyboard features remain synthetic unless an adapter supplies calibrated numeric data. The live screen displays interaction-adjusted scores.</p>
+<pre><code class="language-powershell">python -m demo --bundle &quot;$env:EIP_V5_BUNDLE&quot; --model-python &quot;$env:EIP_MODEL_PYTHON&quot;
+</code></pre>
+<p>The same flags work on the native client. The model interpreter used in verification was Python 3.11. The keyboard reference defaults to a generated pressure grid. Optional <code>--reference</code> on the first client accepts a private JSON object with <code>medians</code> (27 values) and <code>seat</code> (64 normalized cells). The model runs locally. Never point this option at untrusted code or arbitrary downloaded weights.</p>
+<h2 id="native-scenariorunner">Native ScenarioRunner</h2>
+<p>Use a source build compatible with ScenarioRunner 0.9.15. This launcher starts its own Unreal editor game process in offscreen mode. Close conflicting instances. It needs local TCP ports 22960–22962 and 22966. The user-facing window is pygame. The experiment worker owns the simulation clock.</p>
+<pre><code class="language-powershell">$env:CARLA_ROOT = 'D:\lab\carla'
+$env:SCENARIO_RUNNER_ROOT = 'D:\lab\scenario_runner'
+$env:EIP_UE_EDITOR = 'D:\lab\UnrealEngine\Engine\Binaries\Win64\UE4Editor.exe'
+$env:EIP_UE_PROJECT = Join-Path $env:CARLA_ROOT 'Unreal\CarlaUE4\CarlaUE4.uproject'
+$env:EIP_SR_SITE = Join-Path $env:SCENARIO_RUNNER_ROOT '.venv\Lib\site-packages'
+$env:EIP_QUALITY = 'Low'
+python -m demo.scenario --list
+python -m demo.scenario --case 1 --smoke --steps 1800 --output work/native-check
+python -m demo.scenario --case 1 --output work/native-interactive
+</code></pre>
+<p>Install the dependencies of your local ScenarioRunner checkout in a compatible Python environment. <code>EIP_SR_SITE</code> may point to the matching installed packages. Use a fresh output folder for each launch. The server creates its log, per-run settings and native outcome there. The smoke mode uses scripted passenger input. Without <code>--smoke</code>, the same keyboard controls apply. <code>--steps</code> is an upper bound. Reaching it before the scenario terminates records an interruption. Check <code>trial/sr_result.json</code> for the native result.</p>
+<p><a href="source.html#research/simulator/results/sim_inputs/scenarios.json">Catalog</a> · <a href="source.html#research/expansion/intent_cockpit/sr_catalog.py">Scenario checks</a> · <a href="source.html#research/expansion/intent_cockpit/sr_worker.py">Worker</a></p>
+<p>The inventory lists 35 configurations. Each XML must match the specific version in the inventory. Catalog validation and native completion are different checks. The evaluation series use explicit subsets.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li><strong>Server connection fails.</strong> Verify the RPC port, client/server versions and Town04. The keyboard client never changes a running server to a different town.</li>
+<li><strong>No image.</strong> Offscreen rendering still needs an RGB-capable renderer. The server has to deliver camera frames. Do not use a no-rendering configuration.</li>
+<li><strong>No lateral motion.</strong> Focus the window, check the enabled mode, release the previous key, then hold A or D where the lane indicator permits it. Junctions, lane markings, moving traffic and the native safety filter can veto a request.</li>
+<li><strong>XML mismatch.</strong> Restore the checkout used by the study. The native launcher deliberately checks XML integrity before running.</li>
+<li><strong>Low disk space.</strong> Choose a non-system working directory and pass a fresh non-system path to <code>--output</code>. The keyboard client records no trajectories unless <code>--log</code> points at a new JSONL file. Watch free space when generating simulator logs.</li>
+</ul></main>
+<footer><a href="#top">Back to top ↑</a><span>EC-EIPNet &nbsp; / &nbsp; Research guide</span><a href="source.html#docs/carla.md">Markdown source</a></footer>
+</body></html>
