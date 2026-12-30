@@ -1,25 +1,156 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; script-src 'self' file:; style-src 'self' file:; form-action 'none'; base-uri 'none'">
-<title>EC-EIPNet · Research guide</title>
-<link rel="stylesheet" href="guide.css">
-<link rel="stylesheet" href="overview-demos.css">
-<script defer src="overview-demos.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; script-src 'self' file:; style-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#ffffff">
+<title>EC-EIPNet · Passenger-Vehicle Safety Response Mismatch in Highly Automated Driving: Embodied Preference Inference and Response Alignment</title>
+<meta name="description" content="Passenger-Vehicle Safety Response Mismatch in Highly Automated Driving: Embodied Preference Inference and Response Alignment. Explore how gaze, head pose and seat pressure inform simulated driving responses.">
+<meta property="og:title" content="Passenger-Vehicle Safety Response Mismatch in Highly Automated Driving: Embodied Preference Inference and Response Alignment">
+<meta property="og:image" content="https://wjie24058-commits.github.io/ec-eipnet/framework.png">
+<link rel="stylesheet" href="overview-demos.css?v=3">
+<script defer src="overview-demos.js?v=3"></script>
 </head>
-<body id="top" class="overview">
-<nav><div class="rail"><a class="brand" href="index.html">EC-EIPNet</a>
-<div class="menu"><a href="index.html" aria-current="page">Overview</a><a href="evidence.html">Paper results</a><a href="carla.html">CARLA</a><a href="sensors.html">Sensors</a><a href="reproduction.html">Reproduction</a><a href="verification.html">Checks</a><a href="source.html">Source</a></div><a class="tag" href="https://github.com/wjie24058-commits/ec-eipnet" aria-label="Open the GitHub repository">GITHUB ↗</a></div></nav>
-<main><header><div class="eyebrow">Passenger preference inference</div>
-        <h1>EC-EIPNet</h1><div class="subtitle">Environment-Conditioned Embodied Preference Inference for Human-Centered Autonomous Driving</div>
-        <div class="jump"><a href="#stage-1"><b>01</b> Offline</a><a href="#stage-2"><b>02</b> Closed loop</a><a href="#stage-3"><b>03</b> In the loop</a></div></header><p>How much can passenger cues change the choice between feasible driving responses? EC-EIPNet estimates a distribution over five responses from traffic context and signals inside the cabin. A planner screens trajectories before applying the preference scores. This repository connects the model, the simulated vehicle and the passenger study.</p>
-<figure><a href="framework.png" title="Open full size"><img alt="Framework for multimodal preference inference, supervision and three levels of validation" src="framework.png"></a></figure>
-<p><strong>E</strong> denotes the vehicle state and surrounding traffic. <strong>H</strong> combines gaze and eye measurements (<strong>G</strong>), head pose (<strong>P</strong>) and seat pressure (<strong>S</strong>). The response vocabulary covers keeping course (<strong>K</strong>), decelerating (<strong>D</strong>), creating margin (<strong>M</strong>), avoiding left (<strong>L</strong>) and avoiding right (<strong>R</strong>). See the <a href="evidence.html#directions-and-timing">coordinate convention</a> before interpreting historical arrays.</p>
-<h2 id="start-here">Start here</h2>
+<body id="top">
+<nav aria-label="Project"><div class="navrow">
+<a class="brand" href="#top"><svg class="emblem" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><defs><linearGradient id="mark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#167ed6"/><stop offset=".58" stop-color="#5144c5"/><stop offset="1" stop-color="#c54891"/></linearGradient></defs><rect fill="url(#mark)" width="36" height="36" rx="10"/><path stroke="#fff" d="M5 18h6l3.1-8.5L19.3 26l3.6-12 2 4h6" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>EC-EIPNet</a>
+<div id="links"><a href="#top" aria-current="location">Overview</a><a href="#method">Method</a><a href="#experiments">Experiments</a><a href="#resources">Resources</a><a href="https://github.com/wjie24058-commits/ec-eipnet">GitHub <svg class="ico i-out" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></a></div>
+<button type="button" class="round motion" aria-label="Pause motion and autoplay" title="Pause motion and autoplay" aria-pressed="false"><svg class="ico i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg></button>
+<button type="button" class="round menu" aria-label="Toggle navigation" title="Toggle navigation" aria-expanded="false" aria-controls="links"><svg class="ico i-menu" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="ico i-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+</div><div class="progress" aria-hidden="true"></div></nav>
+<main>
+<header class="hero">
+<div class="roads" aria-hidden="true"><svg class="way west" viewBox="0 0 324 294" aria-hidden="true" focusable="false">
+ <defs><path id="west" d="M-28 47H70C193 47 90 235 221 235H344"/></defs>
+ <g stroke="currentColor" fill="none">
+ <use href="#west" class="lane-edge" stroke-width="62"/>
+ <use href="#west" stroke="white" stroke-width="59" opacity=".85"/>
+ <use href="#west" stroke-dasharray="5 6" stroke-width="1.4" opacity=".44"/>
+ <use href="#west" class="dash" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="34 470"/>
+ </g>
+ <g class="car"><circle r="21" fill="currentColor" opacity=".09"/><circle r="16" fill="white" stroke="currentColor" stroke-opacity=".48"/>
+ <rect x="-10.7" y="-5.4" width="21.4" height="10.8" rx="3.6" stroke="currentColor" stroke-width="1.35" fill="white"/>
+ <path d="M-5-4h9l3 1v6L4 4h-9l-2-1v-6Z" fill="currentColor"/><rect x="-4" y="-3.1" width="7" height="6.2" rx="1.5" fill="white"/>
+ </g></svg><svg class="way east" viewBox="0 0 324 294" aria-hidden="true" focusable="false">
+ <defs><path id="east" d="M-28 51H71C184 51 103 217 229 217H344"/></defs>
+ <g stroke="currentColor" fill="none">
+ <use href="#east" class="lane-edge" stroke-width="62"/>
+ <use href="#east" stroke="white" stroke-width="59" opacity=".85"/>
+ <use href="#east" stroke-dasharray="5 6" stroke-width="1.4" opacity=".44"/>
+ <use href="#east" class="dash" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="34 470"/>
+ </g>
+ <g class="car"><circle r="21" fill="currentColor" opacity=".09"/><circle r="16" fill="white" stroke="currentColor" stroke-opacity=".48"/>
+ <rect x="-10.7" y="-5.4" width="21.4" height="10.8" rx="3.6" stroke="currentColor" stroke-width="1.35" fill="white"/>
+ <path d="M-5-4h9l3 1v6L4 4h-9l-2-1v-6Z" fill="currentColor"/><rect x="-4" y="-3.1" width="7" height="6.2" rx="1.5" fill="white"/>
+ </g></svg></div>
+<div class="intro">
+<div class="wordmark">EC-EIPNet</div>
+<h1><span>Passenger-Vehicle Safety Response Mismatch in Highly Automated Driving:</span> <span>Embodied Preference Inference and Response Alignment</span></h1>
+<div class="actions"><a class="pill primary" id="play-film" href="passenger-film.mp4" aria-haspopup="dialog"><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg>Watch film <small>1:00</small></a>
+<a class="pill" href="evidence.html"><svg class="ico i-chart" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v17h17M9 15v-4m5 4V5m5 10V8"/></svg>Paper results</a><a class="pill" href="source.html"><svg class="ico i-code" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Code</a></div>
+</div>
+</header>
+<section class="replay wrap" aria-label="Compare five driving responses">
+<div class="screen" id="run">
+<video id="run-video" playsinline muted loop preload="metadata" src="response-l.mp4" width="1200" height="450" poster="response-cover.webp" aria-label="CARLA planner replay, left avoidance, from three camera angles"></video>
+<div class="stamp"><span class="live-dot"></span>CARLA <span class="slash">/</span> Town04</div>
+<div class="playbar">
+<button type="button" class="vid play-run" aria-label="Pause replay" title="Pause replay" ><svg class="ico i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg></button>
+<span class="clock" aria-hidden="true">0:00</span>
+<div class="scrub"><input type="range" aria-label="Replay time in seconds" min="0" max="8" step="0.01" value="0"><span class="tick" title="Planner request at 2 seconds"></span></div><span class="end">0:08</span>
+<button type="button" class="vid expand-run" aria-label="Expand planner replay" title="Expand planner replay" ><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+</div>
+</div>
+<div class="responses" role="group" aria-label="Choose a planner response"><button type="button" data-key="k" data-desc="Stay in the current lane behind the lead vehicle." aria-pressed="false" aria-controls="run"><svg class="ico i-k" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V3m-6 6 6-6 6 6"/></svg><span>Keep course</span></button><button type="button" data-key="d" data-desc="Slow down to increase the gap to the vehicle ahead." aria-pressed="false" aria-controls="run"><svg class="ico i-d" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 6 6 6-6M6 11l6 6 6-6M6 21h12"/></svg><span>Decelerate</span></button><button type="button" data-key="m" data-desc="Ease off more gradually to open up space ahead." aria-pressed="false" aria-controls="run"><svg class="ico i-m" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16M4 20h16m-12-10 4-4 4 4m-8 4 4 4 4-4"/></svg><span>Create margin</span></button><button type="button" data-key="l" data-desc="Move into the lane to the left of the lead vehicle." aria-pressed="true" aria-controls="run"><svg class="ico i-l" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 21v-5c0-6-12-3-12-10V3m-4 4 4-4 4 4"/></svg><span>Avoid left</span></button><button type="button" data-key="r" data-desc="Move into the lane to the right of the lead vehicle." aria-pressed="false" aria-controls="run"><svg class="ico i-r" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21v-5c0-6 12-3 12-10V3m-4 4 4-4 4 4"/></svg><span>Avoid right</span></button></div>
+<p class="explain" aria-live="polite"><strong id="choice-text">Move into the lane to the left of the lead vehicle.</strong> <span>Switch responses at the same instant. Each clip shows a direct planner request at 2&nbsp;s.</span></p>
+<noscript><p>View the <a href="response-l.mp4">CARLA replay</a> or the <a href="passenger-film.mp4">one-minute film</a>.</p></noscript>
+</section>
+<section class="chapter wrap" id="method">
+<div class="section-title"><span>Method</span><h2>What if the passenger would respond differently?</h2></div>
+<p class="lead">Two people approaching the same obstacle may prefer different responses. One might slow down, while the other would move over. EC-EIPNet uses cues from inside the cabin to estimate which response a passenger prefers. The planner then ranks the options that pass its safety checks.</p>
+<div class="diagram">
+<div class="steps" role="group" aria-label="Explore the framework">
+<button type="button" aria-pressed="true" data-focus="0"><span>01</span><b>Passenger signals</b><small>Gaze, head pose and seat pressure complement the vehicle state and surrounding traffic.</small></button>
+<button type="button" aria-pressed="false" data-focus="1"><span>02</span><b>Preference inference</b><small>EC-EIPNet estimates a probability for each of five responses using signals available before the decision.</small></button>
+<button type="button" aria-pressed="false" data-focus="2"><span>03</span><b>Response alignment</b><small>The planner checks which paths are feasible. Passenger cues can change how the remaining paths rank.</small></button>
+</div>
+<p class="step-copy" aria-live="polite">Gaze, head pose and seat pressure complement the vehicle state and surrounding traffic.</p>
+<a class="framework" href="framework.png" aria-label="Open the full EC-EIPNet framework" aria-haspopup="dialog">
+<span class="viewbox" data-part="0"><img loading="lazy" src="framework.png" width="1842" height="948" alt="Passenger signals, preference inference and three stages of evaluation"></span>
+<span class="fig-open"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>Full framework</span></a>
+</div>
+<p class="method-ref"><a href="evidence.html#directions-and-timing">Signal definitions <svg class="ico i-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="reproduction.html#research-source-map">Model implementation <svg class="ico i-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></p>
+</section>
+<section id="experiments" class="chapter wrap">
+<div class="section-title"><span>Experiments</span><h2>Three stages of evaluation</h2></div>
+<div class="tabs" aria-label="Study videos"><a id="study-tab-1" href="#stage-1" aria-controls="stage-1"><span>01</span>Offline inference</a><a id="study-tab-2" href="#stage-2" aria-controls="stage-2"><span>02</span>CARLA closed loop</a><a id="study-tab-3" href="#stage-3" aria-controls="stage-3"><span>03</span>Human in the loop</a></div><section class="study" id="stage-1" aria-labelledby="study-tab-1">
+<div class="study-intro"><h3>Can the model anticipate a driver’s response?</h3><p>Watch the driver pass a stopped fire engine. Compare the changing preference scores with the steering and braking recorded in the simulator.</p></div>
+<div class="tile feature">
+<a class="watch" href="study-offline.mp4" aria-haspopup="dialog" aria-label="Enlarge Passing a stopped fire engine" data-title="Passing a stopped fire engine" data-info="Watch the driver pass a stopped fire engine. Compare the changing preference scores with the steering and braking recorded in the simulator.">
+<span class="picture"><video width="1152" height="648" muted loop playsinline preload="none" poster="study-offline.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+<span class="caption">Passing a stopped fire engine<span class="zoom"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></span></span></a>
+<button type="button" class="mini-play" aria-label="Play Passing a stopped fire engine" title="Play Passing a stopped fire engine" ><svg class="ico i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg></button></div>
+<div class="strip" role="group" aria-label="Offline inference video excerpts"><div class="tile clip">
+<a class="watch" href="demo-lane-closure.mp4" aria-haspopup="dialog" aria-label="Enlarge Slowing for a lane closure" data-title="Slowing for a lane closure" data-info="Recorded braking, gaze and seat pressure as the road narrows.">
+<span class="picture"><video width="1152" height="648" muted loop playsinline preload="none" poster="demo-lane-closure.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+<span class="caption">Slowing for a lane closure<span class="zoom"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></span></span></a>
+<button type="button" class="mini-play" aria-label="Play Slowing for a lane closure" title="Play Slowing for a lane closure" ><svg class="ico i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg></button></div><div class="tile clip">
+<a class="watch" href="demo-after-passing.mp4" aria-haspopup="dialog" aria-label="Enlarge After the pass" data-title="After the pass" data-info="Gaze, seat pressure and steering after the driver passes the fire engine.">
+<span class="picture"><video width="1152" height="648" muted loop playsinline preload="none" poster="demo-after-passing.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+<span class="caption">After the pass<span class="zoom"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></span></span></a>
+<button type="button" class="mini-play" aria-label="Play After the pass" title="Play After the pass" ><svg class="ico i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg></button></div><div class="tile clip">
+<a class="watch" href="demo-left-turn.mp4" aria-haspopup="dialog" aria-label="Enlarge Urban left turn" data-title="Urban left turn" data-info="The changing response scores and steering through a left turn.">
+<span class="picture"><video width="1152" height="648" muted loop playsinline preload="none" poster="demo-left-turn.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+<span class="caption">Urban left turn<span class="zoom"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></span></span></a>
+<button type="button" class="mini-play" aria-label="Play Urban left turn" title="Play Urban left turn" ><svg class="ico i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg></button></div></div>
+<a class="read" href="evidence.html#table-3">Table 3 and Figures 5–8 <svg class="ico i-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></section><section class="study" id="stage-2" aria-labelledby="study-tab-2">
+<div class="study-intro"><h3>When do passenger cues change a plan?</h3><p>Watch two runs on the same bend. One controller uses traffic alone. The other also receives recorded passenger cues. Compare their speeds and positions after the plans diverge.</p></div>
+<div class="tile feature">
+<a class="watch" href="study-closed.mp4" aria-haspopup="dialog" aria-label="Enlarge Following a lead vehicle on a bend" data-title="Following a lead vehicle on a bend" data-info="Watch two runs on the same bend. One controller uses traffic alone. The other also receives recorded passenger cues. Compare their speeds and positions after the plans diverge.">
+<span class="picture"><video width="1152" height="648" muted loop playsinline preload="none" poster="study-closed.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+<span class="caption">Following a lead vehicle on a bend<span class="zoom"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></span></span></a>
+<button type="button" class="mini-play" aria-label="Play Following a lead vehicle on a bend" title="Play Following a lead vehicle on a bend" ><svg class="ico i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg></button></div>
+<div class="strip" role="group" aria-label="CARLA closed loop video excerpts"><div class="tile clip">
+<a class="watch" href="demo-cut-in.mp4" aria-haspopup="dialog" aria-label="Enlarge Cut-in from the right" data-title="Cut-in from the right" data-info="Front, chase and overhead views of the planner responding to a vehicle entering the lane.">
+<span class="picture"><video width="1152" height="648" muted loop playsinline preload="none" poster="demo-cut-in.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+<span class="caption">Cut-in from the right<span class="zoom"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></span></span></a>
+<button type="button" class="mini-play" aria-label="Play Cut-in from the right" title="Play Cut-in from the right" ><svg class="ico i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg></button></div><div class="tile clip">
+<a class="watch" href="demo-lane-requests.mp4" aria-haspopup="dialog" aria-label="Enlarge Left and right requests" data-title="Left and right requests" data-info="Side-by-side responses to opposite lane-change requests in a direct planner test.">
+<span class="picture"><video width="1152" height="648" muted loop playsinline preload="none" poster="demo-lane-requests.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+<span class="caption">Left and right requests<span class="zoom"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></span></span></a>
+<button type="button" class="mini-play" aria-label="Play Left and right requests" title="Play Left and right requests" ><svg class="ico i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg></button></div><div class="tile clip">
+<a class="watch" href="demo-virtual-passenger.mp4" aria-haspopup="dialog" aria-label="Enlarge Virtual passenger" data-title="Virtual passenger" data-info="A CARLA avatar replays recorded head motion alongside seat pressure and planner scores.">
+<span class="picture"><video width="1152" height="648" muted loop playsinline preload="none" poster="demo-virtual-passenger.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+<span class="caption">Virtual passenger<span class="zoom"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></span></span></a>
+<button type="button" class="mini-play" aria-label="Play Virtual passenger" title="Play Virtual passenger" ><svg class="ico i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg></button></div></div>
+<a class="read" href="evidence.html#table-2">Table 2 and Figures 9–12 <svg class="ico i-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></section><section class="study" id="stage-3" aria-labelledby="study-tab-3">
+<div class="study-intro"><h3>Does the vehicle follow the passenger’s preference?</h3><p>As two vehicles come into view, follow the passenger’s gaze and the shift in seat pressure. The interface shows the estimated preference alongside the action the planner selects.</p></div>
+<div class="tile feature">
+<a class="watch" href="study-passenger.mp4" aria-haspopup="dialog" aria-label="Enlarge Passing two lead vehicles" data-title="Passing two lead vehicles" data-info="As two vehicles come into view, follow the passenger’s gaze and the shift in seat pressure. The interface shows the estimated preference alongside the action the planner selects.">
+<span class="picture"><video width="1152" height="648" muted loop playsinline preload="none" poster="study-passenger.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+<span class="caption">Passing two lead vehicles<span class="zoom"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></span></span></a>
+<button type="button" class="mini-play" aria-label="Play Passing two lead vehicles" title="Play Passing two lead vehicles" ><svg class="ico i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg></button></div>
+<div class="strip" role="group" aria-label="Human in the loop video excerpts"><div class="tile clip">
+<a class="watch" href="demo-red-light.mp4" aria-haspopup="dialog" aria-label="Enlarge Red-light runner" data-title="Red-light runner" data-info="A vehicle crosses the planned path as the passenger observes the junction.">
+<span class="picture"><video width="1152" height="648" muted loop playsinline preload="none" poster="demo-red-light.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+<span class="caption">Red-light runner<span class="zoom"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></span></span></a>
+<button type="button" class="mini-play" aria-label="Play Red-light runner" title="Play Red-light runner" ><svg class="ico i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg></button></div><div class="tile clip">
+<a class="watch" href="demo-oncoming.mp4" aria-haspopup="dialog" aria-label="Enlarge Oncoming traffic" data-title="Oncoming traffic" data-info="The vehicle brakes as an oncoming car approaches a narrowed street.">
+<span class="picture"><video width="1152" height="648" muted loop playsinline preload="none" poster="demo-oncoming.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+<span class="caption">Oncoming traffic<span class="zoom"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></span></span></a>
+<button type="button" class="mini-play" aria-label="Play Oncoming traffic" title="Play Oncoming traffic" ><svg class="ico i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg></button></div><div class="tile clip">
+<a class="watch" href="demo-overtaking.mp4" aria-haspopup="dialog" aria-label="Enlarge Passing an SUV" data-title="Passing an SUV" data-info="The projected path shifts left before the vehicle draws alongside an SUV.">
+<span class="picture"><video width="1152" height="648" muted loop playsinline preload="none" poster="demo-overtaking.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+<span class="caption">Passing an SUV<span class="zoom"><svg class="ico i-expand" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></span></span></a>
+<button type="button" class="mini-play" aria-label="Play Passing an SUV" title="Play Passing an SUV" ><svg class="ico i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="ico i-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5Z"/></svg></button></div></div>
+<a class="read" href="evidence.html#figure-13">Figure 13 <svg class="ico i-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></section></section>
+<section id="resources" class="chapter wrap">
+<div class="section-title"><span>Resources</span><h2>Run the project</h2></div>
+<div class="actions"><a class="pill primary" href="EC-EIPNet-site.zip" download><svg class="ico i-download" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download ZIP</a><a class="pill" href="source.html"><svg class="ico i-code" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Browse source</a></div>
+<div class="quick"><a href="carla.html">CARLA setup <svg class="ico i-out" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></a><a href="sensors.html">Sensors <svg class="ico i-out" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></a><a href="reproduction.html">Reproduction <svg class="ico i-out" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></a><a href="verification.html">Software checks <svg class="ico i-out" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></a></div>
+<details id="start-here"><summary>Quick start <svg class="ico i-plus" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary>
 
 <div class="scroll"><table>
 <thead>
@@ -68,79 +199,8 @@
 </tbody>
 </table></div>
 <p>The standalone keyboard client works without study data. Its default road prior and procedural cabin profile are demonstration inputs. Use the <a href="carla.html#optional-v5-inference">optional private refit</a> to enable learned scores. All examples target simulation only.</p>
-<h2 class="stage" id="stage-1"><small>01</small>Offline inference</h2>
-<p><strong>Passing a stopped fire engine.</strong> This training replay shows how gaze, head motion and seat pressure evolve alongside the five preference scores and the driver's recorded response.</p>
-<figure><a href="offline.gif" title="Open full size"><img loading="lazy" alt="Offline demonstration with synchronized gaze, pressure and preference scores" src="offline.gif"></a></figure>
-<div class="demo-strip" role="group" aria-label="Offline inference video excerpts">
-<div class="demo-tile">
-<a class="demo-open" href="demo-lane-closure.mp4" data-description="Recorded braking, gaze and seat pressure as the road narrows." aria-label="Enlarge video of Slowing for a lane closure" aria-haspopup="dialog" aria-controls="demo-view">
-<video autoplay muted playsinline loop preload="none" poster="demo-lane-closure.webp" width="1152" height="648" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
-<span class="demo-name">Slowing for a lane closure<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></a>
-<button class="demo-toggle" type="button" hidden aria-label="Play preview of Slowing for a lane closure"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-mark" d="M7 4 20 12 7 20Z"/><path class="pause-mark" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
-</div>
-<div class="demo-tile">
-<a class="demo-open" href="demo-after-passing.mp4" data-description="Gaze, seat pressure and steering after the driver passes the fire engine." aria-label="Enlarge video of After the pass" aria-haspopup="dialog" aria-controls="demo-view">
-<video autoplay muted playsinline loop preload="none" poster="demo-after-passing.webp" width="1152" height="648" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
-<span class="demo-name">After the pass<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></a>
-<button class="demo-toggle" type="button" hidden aria-label="Play preview of After the pass"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-mark" d="M7 4 20 12 7 20Z"/><path class="pause-mark" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
-</div>
-<div class="demo-tile">
-<a class="demo-open" href="demo-left-turn.mp4" data-description="The changing response scores and steering through a left turn." aria-label="Enlarge video of Urban left turn" aria-haspopup="dialog" aria-controls="demo-view">
-<video autoplay muted playsinline loop preload="none" poster="demo-left-turn.webp" width="1152" height="648" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
-<span class="demo-name">Urban left turn<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></a>
-<button class="demo-toggle" type="button" hidden aria-label="Play preview of Urban left turn"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-mark" d="M7 4 20 12 7 20Z"/><path class="pause-mark" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
-</div>
-</div>
-<p><a href="evidence.html#table-3">Table 3 · Model comparison</a> · <a href="evidence.html#figure-5">Figures 5–8 · Offline inference</a></p>
-<h2 class="stage" id="stage-2"><small>02</small>Closed-loop response</h2>
-<p><strong>Following a lead vehicle on a bend.</strong> Watch the two camera views as the environment-only and replay-assisted controllers choose different responses. The synchronized traces show the paired run in Figure 11.</p>
-<figure><a href="closed-loop.gif" title="Open full size"><img loading="lazy" alt="Paired Town04 demonstration with camera views and the vehicle response from Figure 11" src="closed-loop.gif"></a></figure>
-<div class="demo-strip" role="group" aria-label="Closed-loop response video excerpts">
-<div class="demo-tile">
-<a class="demo-open" href="demo-cut-in.mp4" data-description="Front, chase and overhead views of the planner responding to a vehicle entering the lane." aria-label="Enlarge video of Cut-in from the right" aria-haspopup="dialog" aria-controls="demo-view">
-<video autoplay muted playsinline loop preload="none" poster="demo-cut-in.webp" width="1152" height="648" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
-<span class="demo-name">Cut-in from the right<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></a>
-<button class="demo-toggle" type="button" hidden aria-label="Play preview of Cut-in from the right"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-mark" d="M7 4 20 12 7 20Z"/><path class="pause-mark" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
-</div>
-<div class="demo-tile">
-<a class="demo-open" href="demo-lane-requests.mp4" data-description="Side-by-side responses to opposite lane-change requests in a direct planner test." aria-label="Enlarge video of Left and right requests" aria-haspopup="dialog" aria-controls="demo-view">
-<video autoplay muted playsinline loop preload="none" poster="demo-lane-requests.webp" width="1152" height="648" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
-<span class="demo-name">Left and right requests<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></a>
-<button class="demo-toggle" type="button" hidden aria-label="Play preview of Left and right requests"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-mark" d="M7 4 20 12 7 20Z"/><path class="pause-mark" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
-</div>
-<div class="demo-tile">
-<a class="demo-open" href="demo-virtual-passenger.mp4" data-description="A CARLA avatar replays recorded head motion alongside seat pressure and planner scores." aria-label="Enlarge video of Virtual passenger" aria-haspopup="dialog" aria-controls="demo-view">
-<video autoplay muted playsinline loop preload="none" poster="demo-virtual-passenger.webp" width="1152" height="648" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
-<span class="demo-name">Virtual passenger<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></a>
-<button class="demo-toggle" type="button" hidden aria-label="Play preview of Virtual passenger"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-mark" d="M7 4 20 12 7 20Z"/><path class="pause-mark" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
-</div>
-</div>
-<p><a href="evidence.html#table-2">Table 2 · Scenario design</a> · <a href="evidence.html#figure-9">Figures 9–12 · CARLA evaluation</a></p>
-<h2 class="stage" id="stage-3"><small>03</small>Human-in-the-loop evaluation</h2>
-<p><strong>Two lead vehicles.</strong> The passenger interface shows gaze on the road, head pose and seat pressure. The right panel distinguishes the inferred preference from the action selected by the planner.</p>
-<figure><a href="in-the-loop.gif" title="Open full size"><img loading="lazy" alt="Passenger interface demonstration showing gaze, seat pressure, selected path and vehicle control" src="in-the-loop.gif"></a></figure>
-<div class="demo-strip" role="group" aria-label="Human-in-the-loop evaluation video excerpts">
-<div class="demo-tile">
-<a class="demo-open" href="demo-red-light.mp4" data-description="A vehicle crosses the planned path as the passenger observes the junction." aria-label="Enlarge video of Red-light runner" aria-haspopup="dialog" aria-controls="demo-view">
-<video autoplay muted playsinline loop preload="none" poster="demo-red-light.webp" width="1152" height="648" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
-<span class="demo-name">Red-light runner<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></a>
-<button class="demo-toggle" type="button" hidden aria-label="Play preview of Red-light runner"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-mark" d="M7 4 20 12 7 20Z"/><path class="pause-mark" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
-</div>
-<div class="demo-tile">
-<a class="demo-open" href="demo-oncoming.mp4" data-description="The vehicle brakes as an oncoming car approaches a narrowed street." aria-label="Enlarge video of Oncoming traffic" aria-haspopup="dialog" aria-controls="demo-view">
-<video autoplay muted playsinline loop preload="none" poster="demo-oncoming.webp" width="1152" height="648" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
-<span class="demo-name">Oncoming traffic<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></a>
-<button class="demo-toggle" type="button" hidden aria-label="Play preview of Oncoming traffic"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-mark" d="M7 4 20 12 7 20Z"/><path class="pause-mark" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
-</div>
-<div class="demo-tile">
-<a class="demo-open" href="demo-overtaking.mp4" data-description="The projected path shifts left before the vehicle draws alongside an SUV." aria-label="Enlarge video of Passing an SUV" aria-haspopup="dialog" aria-controls="demo-view">
-<video autoplay muted playsinline loop preload="none" poster="demo-overtaking.webp" width="1152" height="648" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
-<span class="demo-name">Passing an SUV<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></a>
-<button class="demo-toggle" type="button" hidden aria-label="Play preview of Passing an SUV"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-mark" d="M7 4 20 12 7 20Z"/><path class="pause-mark" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
-</div>
-</div>
-<p><a href="evidence.html#figure-13">Figure 13 · Passenger study</a> · <a href="source.html#research/human/analysis/stats14.py">Study analysis code</a></p>
-<h2 id="repository-guide">Repository guide</h2>
+</details>
+<details id="repository-guide"><summary>Repository guide <svg class="ico i-plus" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary>
 <p><a href="source.html">Browse the source online</a> · <a href="EC-EIPNet-site.zip" download>Download the complete project</a></p>
 <div class="scroll"><table>
 <thead>
@@ -180,16 +240,16 @@
 </tr>
 </tbody>
 </table></div>
-<h2 id="access-and-attribution">Access and attribution</h2>
+</details>
+<details id="access-and-attribution"><summary>Data access and attribution <svg class="ico i-plus" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary>
 <p>The dataset remains private. Raw recordings, participant tables, model checkpoints, reference profiles, retrieval banks, camera networks, CARLA binaries and the manuscript are excluded. The preview includes short demonstration clips, selected manuscript figures and tables, and aggregate references for verification. The documentation follows the demonstration-first organization of <a href="https://github.com/tasl-lab/DMW">DMW</a>. Its software and data are separate projects.</p>
-<p>The authors retain their rights to the project. This snapshot grants no additional redistribution license. Review the <a href="reproduction.html#distribution">distribution notes</a> before sharing any part of the project.</p></main>
-<footer><a href="#top">Back to top ↑</a><span>EC-EIPNet &nbsp; / &nbsp; Research guide</span><a href="source.html#README.md">Markdown source</a></footer>
-<dialog class="demo-view" id="demo-view" aria-labelledby="demo-title" aria-describedby="demo-context">
-<div class="demo-tools"><strong id="demo-title" aria-live="polite"></strong><small></small>
-<button type="button" aria-label="Previous video" data-prev><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
-<button type="button" aria-label="Next video" data-next><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-<button type="button" autofocus aria-label="Close video" data-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button></div>
-<video controls muted playsinline loop preload="none"></video>
-<p id="demo-context" class="demo-description"></p>
-</dialog>
+<p>The authors retain their rights to the project. This snapshot grants no additional redistribution license. Review the <a href="reproduction.html#distribution">distribution notes</a> before sharing any part of the project.</p></details>
+</section></main>
+<footer class="wrap"><a class="brand" href="#top"><svg class="emblem" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><defs><linearGradient id="footmark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#167ed6"/><stop offset=".58" stop-color="#5144c5"/><stop offset="1" stop-color="#c54891"/></linearGradient></defs><rect fill="url(#footmark)" width="36" height="36" rx="10"/><path stroke="#fff" d="M5 18h6l3.1-8.5L19.3 26l3.6-12 2 4h6" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>EC-EIPNet</a><a href="source.html#README.md">README</a><a href="#top">Back to top <svg class="ico i-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></footer>
+<dialog id="viewer" aria-labelledby="viewer-title">
+<div class="tools"><strong id="viewer-title" aria-live="polite"></strong><span class="count"></span>
+<button type="button" class="round prev" aria-label="Previous scene" title="Previous scene" ><svg class="ico i-left" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" class="round next" aria-label="Next scene" title="Next scene" ><svg class="ico i-right" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button type="button" class="round dismiss" aria-label="Close viewer" title="Close viewer" autofocus><svg class="ico i-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+</div><video loop muted playsinline controls preload="none" aria-labelledby="viewer-title"></video>
+<a href="framework.png" class="full-image" target="_blank" rel="noopener" hidden><img alt="Full EC-EIPNet framework"></a>
+<p class="viewer-info"></p></dialog>
 </body></html>
